@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kurikulum AI Builder — Restoran</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a18; padding: 2rem 1rem; }
+.container { max-width: 740px; margin: 0 auto; }
+h1 { font-size: 21px; font-weight: 600; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #888780; margin-bottom: 1.6rem; line-height: 1.5; }
+
+.journey { display: flex; gap: 0; margin-bottom: 1.8rem; border-radius: 10px; overflow: hidden; border: 0.5px solid #d3d1c7; }
+.jstep { flex: 1; padding: 8px 6px; text-align: center; font-size: 11px; font-weight: 500; line-height: 1.4; }
+.jstep .jnum { font-size: 10px; opacity: .65; display: block; margin-bottom: 2px; }
+.j1 { background: #e1f5ee; color: #085041; }
+.j2 { background: #faeeda; color: #633806; }
+.jarr { display: flex; align-items: center; font-size: 14px; color: #b4b2a9; background: #f1efe8; padding: 0 3px; }
+
+.goals { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.8rem; }
+.goal { font-size: 12px; padding: 4px 10px; border-radius: 99px; border: 0.5px solid #d3d1c7; background: #fff; color: #444441; }
+.goal.done { background: #e1f5ee; border-color: #9fe1cb; color: #085041; }
+
+.phase-label { font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #888780; margin: 1.6rem 0 .5rem; }
+.phase-note { font-size: 12px; color: #888780; margin: -2px 0 .6rem; font-style: italic; }
+
+.sesi { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; border-radius: 12px; border: 0.5px solid #d3d1c7; background: #fff; margin-bottom: 4px; cursor: pointer; transition: border-color .15s; }
+.sesi:hover { border-color: #b4b2a9; }
+.sesi.active { border-color: #85b7eb; background: #e6f1fb; }
+.num { min-width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.num-1 { background: #e1f5ee; color: #0f6e56; }
+.num-2 { background: #faeeda; color: #854f0b; }
+.sesi-body { flex: 1; min-width: 0; }
+.sesi-title { font-size: 14px; font-weight: 500; color: #1a1a18; margin: 0 0 2px; }
+.sesi-sub { font-size: 12px; color: #888780; margin: 0; }
+.chevron { font-size: 20px; color: #b4b2a9; margin-top: 4px; flex-shrink: 0; transition: transform .2s; line-height: 1; }
+.chevron.open { transform: rotate(180deg); }
+
+.detail-box { display: none; background: #f5f4f0; border-radius: 0 0 12px 12px; padding: 12px 14px 14px; margin: -4px 0 6px; border: 0.5px solid #d3d1c7; border-top: none; }
+.detail-box.open { display: block; }
+.detail-box ul { padding-left: 1.1rem; margin: 0; }
+.detail-box li { font-size: 13px; color: #5f5e5a; line-height: 1.8; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.tool { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-family: 'Menlo', 'Courier New', monospace; }
+.t-teal   { background: #e1f5ee; color: #0f6e56; }
+.t-blue   { background: #e6f1fb; color: #185fa5; }
+.t-purple { background: #eeedfe; color: #534ab7; }
+.t-amber  { background: #faeeda; color: #854f0b; }
+.t-coral  { background: #faece7; color: #993c1d; }
+.t-gray   { background: #f1efe8; color: #5f5e5a; }
+.t-green  { background: #eaf3de; color: #3b6d11; }
+
+.hasil { font-size: 12px; margin-top: 10px; padding: 8px 10px; background: #fff; border-radius: 6px; border-left: 3px solid #9fe1cb; color: #444441; }
+.hasil strong { color: #0f6e56; }
+
+.goal-tag { display: inline-block; font-size: 10px; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; background: #e1f5ee; color: #085041; border: 0.5px solid #9fe1cb; font-weight: 500; }
+.vps-tag { display: inline-block; font-size: 10px; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: middle; background: #faeeda; color: #633806; border: 0.5px solid #fac775; font-weight: 500; }
+
+.tip { display: flex; gap: 8px; align-items: flex-start; background: #e1f5ee; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+.tip p { font-size: 12px; color: #085041; line-height: 1.5; }
+
+.warn { display: flex; gap: 8px; align-items: flex-start; background: #faeeda; border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+.warn p { font-size: 12px; color: #633806; line-height: 1.5; }
+
+.divider-vps { display: flex; align-items: center; gap: 10px; margin: 1.8rem 0 .5rem; }
+.divider-vps hr { flex: 1; border: none; border-top: 1.5px dashed #fac775; }
+.divider-vps span { font-size: 11px; font-weight: 600; background: #faeeda; color: #633806; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>AI Builder untuk Restoran</h1>
+  <p class="subtitle">12 sesi · 30 menit · Teknis tapi no-code — semua projek nyata langsung di VPS dari sesi 4</p>
+
+  <div class="journey">
+    <div class="jstep j1"><span class="jnum">Sesi 1–3</span>Pengenalan<br>GitHub Pages + Vercel</div>
+    <div class="jarr">›</div>
+    <div class="jstep j2"><span class="jnum">Sesi 4</span>Setup VPS<br>+ OpenCode</div>
+    <div class="jarr">›</div>
+    <div class="jstep j2"><span class="jnum">Sesi 5–7</span>App Restoran<br>di VPS</div>
+    <div class="jarr">›</div>
+    <div class="jstep j2"><span class="jnum">Sesi 8–12</span>Kasir · Payment<br>· Dashboard</div>
+  </div>
+
+  <p style="font-size:11px;color:#888780;margin-bottom:6px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;">Target yang ingin dicapai</p>
+  <div class="goals">
+    <div class="goal done">✓ Landing page restoran</div>
+    <div class="goal done">✓ Menu pemesanan online</div>
+    <div class="goal done">✓ Kasir / POS sederhana</div>
+    <div class="goal done">✓ Payment gateway (QRIS/transfer)</div>
+    <div class="goal done">✓ Catat pemasukan & pengeluaran</div>
+    <div class="goal done">✓ VPS dikelola dengan AI</div>
+    <div class="goal">○ Integrasi GoJek Merchant (sesi lanjutan)</div>
+  </div>
+
+  <!-- FASE 1: PENGENALAN -->
+  <div class="phase-label">Fase 1 — Pengenalan Konsep (Sesi 1–3)</div>
+  <p class="phase-note">GitHub Pages & Vercel dipakai sekali untuk paham cara kerjanya — setelah ini semua projek pindah ke VPS</p>
+
+  <div class="sesi" onclick="toggle(1)">
+    <div class="num num-1">1</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Cara kerja website: dari kode ke live di internet</p>
+      <p class="sesi-sub">Gemini Canvas → GitHub Pages · konsep hosting · edit & update</p>
+    </div>
+    <div class="chevron" id="ch1">⌄</div>
+  </div>
+  <div class="detail-box" id="d1">
+    <ul>
+      <li>Gemini Canvas: ketik deskripsi restoran → AI hasilkan kode halaman web</li>
+      <li>Salin kode ke GitHub (lewat browser, bukan terminal) → aktifkan GitHub Pages → live</li>
+      <li>Paham satu konsep penting: <em>kode disimpan di suatu tempat → server menampilkannya ke pengunjung</em></li>
+      <li>Latihan: minta Gemini edit warna, ganti teks, tambah nomor WA — lihat hasilnya langsung</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-teal">Gemini Canvas</span>
+      <span class="tool t-gray">GitHub Pages</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> Website restoran pertama sudah live — paham alur dasar cara kerja hosting</div>
+    <div class="tip"><p>💡 GitHub Pages & Vercel gratis dan bagus untuk belajar — tapi VPS lebih powerful & hemat untuk jangka panjang. Itulah kenapa kita pindah ke sana mulai sesi 4.</p></div>
+  </div>
+
+  <div class="sesi" onclick="toggle(2)">
+    <div class="num num-1">2</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Kenapa butuh backend: Vercel + Supabase sebentar</p>
+      <p class="sesi-sub">Vercel deploy · form pesanan → Supabase · statis vs dinamis</p>
+    </div>
+    <div class="chevron" id="ch2">⌄</div>
+  </div>
+  <div class="detail-box" id="d2">
+    <ul>
+      <li>Coba tambah form "pesan meja" ke website — GitHub Pages tidak bisa simpan data, kenapa?</li>
+      <li>Pindah ke Vercel (5 menit): connect GitHub → deploy otomatis, bisa proses data</li>
+      <li>Hubungkan ke Supabase: isi form → data tersimpan → bisa dilihat di dashboard</li>
+      <li>Paham perbedaan: <em>statis</em> (GitHub Pages) vs <em>dinamis</em> (Vercel + database)</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-purple">Vercel</span>
+      <span class="tool t-blue">Supabase</span>
+      <span class="tool t-teal">Gemini Canvas</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> Paham kenapa app yang menyimpan data butuh backend — fondasi untuk semua sesi berikutnya</div>
+  </div>
+
+  <div class="sesi" onclick="toggle(3)">
+    <div class="num num-1">3</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Cara prompt AI yang efektif untuk bikin & memperbaiki app</p>
+      <p class="sesi-sub">Teknik describe · iterasi cepat · cara baca & debug error</p>
+    </div>
+    <div class="chevron" id="ch3">⌄</div>
+  </div>
+  <div class="detail-box" id="d3">
+    <ul>
+      <li>Perbedaan prompt jelek vs bagus — demo langsung dengan contoh nyata</li>
+      <li>Formula: <em>konteks + tujuan + batasan + contoh output yang diharapkan</em></li>
+      <li>Cara minta AI perbaiki error: copy pesan error → paste ke Claude/Gemini → tanya "kenapa & cara fix"</li>
+      <li>Latihan: perbaiki & tambah fitur ke app sesi 2 hanya dengan prompt — tanpa menyentuh kode manual</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-teal">Claude</span>
+      <span class="tool t-teal">Gemini Canvas</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> Bisa iterate app dengan cepat hanya lewat percakapan dengan AI</div>
+    <div class="warn"><p>⚠️ Mulai sesi 4, semua projek dibangun & dihosting langsung di VPS — GitHub Pages dan Vercel tidak dipakai lagi untuk projek baru.</p></div>
+  </div>
+
+  <!-- DIVIDER VPS -->
+  <div class="divider-vps">
+    <hr>
+    <span>🖥️ Mulai sini: semua di VPS $20/bulan</span>
+    <hr>
+  </div>
+
+  <!-- FASE 2: VPS + APP DASAR -->
+  <div class="phase-label">Fase 2 — VPS Siap Pakai + Projek Pertama (Sesi 4–6)</div>
+
+  <div class="sesi" onclick="toggle(4)">
+    <div class="num num-2">4</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Setup VPS + OpenCode: server dikelola dengan AI <span class="vps-tag">🖥️ VPS mulai di sini</span></p>
+      <p class="sesi-sub">SSH pertama · Nginx · SSL · OpenCode install · test deploy</p>
+    </div>
+    <div class="chevron" id="ch4">⌄</div>
+  </div>
+  <div class="detail-box" id="d4">
+    <ul>
+      <li>Masuk VPS pertama kali lewat SSH — AI jelaskan tiap perintah sebelum dijalankan, tidak ada yang dieksekusi buta</li>
+      <li>Install fondasi server: Nginx (web server), Certbot (SSL gratis), PM2 (app tetap nyala walau terminal ditutup)</li>
+      <li>Install <strong>OpenCode</strong> — AI agent yang jalan langsung di dalam server: ketik instruksi biasa → OpenCode yang eksekusi</li>
+      <li>Test: minta OpenCode "deploy landing page restoran dari sesi 1 ke server ini" → cek hasilnya live di domain</li>
+      <li>Dari sini: tidak perlu buka Vercel atau GitHub Pages lagi — VPS adalah rumah semua projek</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-coral">VPS (Hetzner/DO)</span>
+      <span class="tool t-gray">Nginx · PM2 · SSL</span>
+      <span class="tool t-purple">OpenCode</span>
+      <span class="tool t-teal">Claude API</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> VPS siap pakai, OpenCode aktif — bisa deploy & kelola server hanya dengan mengetik</div>
+    <div class="tip"><p>💡 OpenCode = asisten AI yang tinggal di server. Dia bisa baca file, edit kode, restart app, cek log — semua lewat instruksi bahasa biasa.</p></div>
+  </div>
+
+  <div class="sesi" onclick="toggle(5)">
+    <div class="num num-2">5</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Landing page restoran versi final di VPS <span class="goal-tag">🎯 Landing page</span></p>
+      <p class="sesi-sub">Rebuild di VPS · foto dari Supabase Storage · domain sendiri</p>
+    </div>
+    <div class="chevron" id="ch5">⌄</div>
+  </div>
+  <div class="detail-box" id="d5">
+    <ul>
+      <li>Rebuild landing page dari sesi 1 — kali ini langsung di VPS, bukan GitHub Pages</li>
+      <li>Foto makanan diupload ke Supabase Storage → link foto dipasang ke halaman</li>
+      <li>Pasang domain sendiri (kalau sudah punya) atau pakai subdomain gratis dulu</li>
+      <li>Minta OpenCode: "update jam buka di landing page" → langsung berubah tanpa buka GitHub</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-coral">VPS</span>
+      <span class="tool t-blue">Supabase Storage</span>
+      <span class="tool t-purple">OpenCode</span>
+      <span class="tool t-teal">Gemini Canvas</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> Landing page restoran live di VPS sendiri — bisa diupdate kapan saja lewat OpenCode</div>
+  </div>
+
+  <div class="sesi" onclick="toggle(6)">
+    <div class="num num-2">6</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Catat pemasukan & pengeluaran restoran <span class="goal-tag">🎯 Keuangan</span></p>
+      <p class="sesi-sub">Form input harian · Supabase DB · laporan otomatis · login pemilik</p>
+    </div>
+    <div class="chevron" id="ch6">⌄</div>
+  </div>
+  <div class="detail-box" id="d6">
+    <ul>
+      <li>AI buatkan app keuangan: form input pemasukan & pengeluaran dengan kategori (bahan baku, gaji, listrik, dll)</li>
+      <li>Data tersimpan di Supabase — bisa diakses dari HP atau laptop, data tidak hilang</li>
+      <li>Halaman laporan: total per kategori, laba bulan ini, grafik tren — semua otomatis</li>
+      <li>Login sederhana dengan Supabase Auth — hanya pemilik yang bisa akses halaman keuangan</li>
+      <li>OpenCode deploy langsung ke VPS setelah app selesai dibuat</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-coral">VPS</span>
+      <span class="tool t-blue">Supabase DB + Auth</span>
+      <span class="tool t-purple">OpenCode</span>
+      <span class="tool t-teal">Claude / Gemini</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> App keuangan restoran sendiri — live di VPS, data aman, bisa diisi dari mana saja</div>
+  </div>
+
+  <!-- FASE 3: APP UTAMA -->
+  <div class="phase-label">Fase 3 — App Utama Restoran (Sesi 7–9)</div>
+
+  <div class="sesi" onclick="toggle(7)">
+    <div class="num num-2">7</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Menu pemesanan online untuk pelanggan <span class="goal-tag">🎯 Pemesanan</span></p>
+      <p class="sesi-sub">Halaman menu publik · pilih & pesan · notifikasi dapur</p>
+    </div>
+    <div class="chevron" id="ch7">⌄</div>
+  </div>
+  <div class="detail-box" id="d7">
+    <ul>
+      <li>Halaman menu yang bisa diakses pelanggan: foto, harga, deskripsi — tinggal scan QR di meja</li>
+      <li>Pelanggan pilih menu → klik pesan → pesanan masuk ke dapur secara real-time</li>
+      <li>Notifikasi bunyi di HP/tablet dapur setiap ada pesanan baru masuk</li>
+      <li>Status pesanan: Baru → Diproses → Siap → Selesai — bisa diupdate staf dari tablet</li>
+      <li>Semua data pesanan otomatis masuk ke laporan keuangan (nyambung ke sesi 6)</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-coral">VPS</span>
+      <span class="tool t-blue">Supabase Realtime</span>
+      <span class="tool t-purple">OpenCode</span>
+      <span class="tool t-teal">Claude / Gemini</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> Pelanggan bisa pesan dari meja lewat HP — pesanan langsung muncul di dapur</div>
+  </div>
+
+  <div class="sesi" onclick="toggle(8)">
+    <div class="num num-2">8</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Kasir / POS untuk transaksi di tempat <span class="goal-tag">🎯 Kasir POS</span></p>
+      <p class="sesi-sub">Pilih menu · hitung total · kasir bayar · struk digital</p>
+    </div>
+    <div class="chevron" id="ch8">⌄</div>
+  </div>
+  <div class="detail-box" id="d8">
+    <ul>
+      <li>Halaman kasir khusus staf: klik menu → masuk keranjang → total otomatis dihitung</li>
+      <li>Tombol "Bayar Tunai" dan "Bayar Digital" → otomatis catat ke laporan keuangan</li>
+      <li>Struk digital: bisa dikirim ke WA pelanggan atau tampil di layar untuk foto</li>
+      <li>Rekap shift: total transaksi kasir hari ini, siapa yang jaga, jam berapa ramai</li>
+      <li>Data kasir & pesanan online masuk ke laporan yang sama — satu sumber data</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-coral">VPS</span>
+      <span class="tool t-blue">Supabase</span>
+      <span class="tool t-purple">OpenCode</span>
+      <span class="tool t-teal">Claude / Gemini</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> Kasir digital sendiri di VPS — tidak perlu bayar langganan app POS bulanan</div>
+  </div>
+
+  <div class="sesi" onclick="toggle(9)">
+    <div class="num num-2">9</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Payment gateway: QRIS & transfer bank online <span class="goal-tag">🎯 Payment</span></p>
+      <p class="sesi-sub">Midtrans · bayar dari halaman pesan · konfirmasi otomatis</p>
+    </div>
+    <div class="chevron" id="ch9">⌄</div>
+  </div>
+  <div class="detail-box" id="d9">
+    <ul>
+      <li>Daftar Midtrans — gratis daftar, biaya hanya per transaksi yang berhasil</li>
+      <li>AI integrasikan ke halaman pemesanan: setelah pilih menu → lanjut ke halaman bayar</li>
+      <li>Pelanggan bisa bayar QRIS, transfer bank, GoPay, OVO, kartu kredit</li>
+      <li>Setelah bayar berhasil → status pesanan otomatis update → masuk laporan keuangan</li>
+      <li>Dashboard Midtrans: lihat semua transaksi, cairkan saldo ke rekening kapan saja</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-amber">Midtrans</span>
+      <span class="tool t-coral">VPS</span>
+      <span class="tool t-purple">OpenCode</span>
+      <span class="tool t-teal">Claude / Gemini</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> Pelanggan bisa pesan & bayar online — uang masuk, pesanan & laporan otomatis terupdate</div>
+    <div class="tip"><p>💡 Kunci API Midtrans disimpan aman di VPS — tidak terlihat publik. OpenCode yang handle setup environment variable-nya.</p></div>
+  </div>
+
+  <!-- FASE 4: POLISH & SCALE -->
+  <div class="phase-label">Fase 4 — Sempurnakan & Kelola (Sesi 10–12)</div>
+
+  <div class="sesi" onclick="toggle(10)">
+    <div class="num num-2">10</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Dashboard pemilik: semua data dalam satu layar</p>
+      <p class="sesi-sub">Omzet hari ini · pesanan aktif · menu terlaris · notifikasi</p>
+    </div>
+    <div class="chevron" id="ch10">⌄</div>
+  </div>
+  <div class="detail-box" id="d10">
+    <ul>
+      <li>Satu halaman admin: buka pagi → langsung lihat ringkasan semua data restoran</li>
+      <li>Pesanan online & kasir hari ini, omzet real-time, menu yang paling banyak dipesan</li>
+      <li>Notifikasi HP saat ada pesanan baru — tidak perlu buka laptop terus</li>
+      <li>Laporan mingguan & bulanan: bisa dilihat langsung atau export ke PDF/Excel</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-coral">VPS</span>
+      <span class="tool t-blue">Supabase Realtime</span>
+      <span class="tool t-purple">OpenCode</span>
+      <span class="tool t-teal">Claude / Gemini</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> Dashboard pemilik restoran — satu layar untuk semua yang perlu diketahui</div>
+  </div>
+
+  <div class="sesi" onclick="toggle(11)">
+    <div class="num num-2">11</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Kelola VPS mandiri: monitoring, backup & update otomatis</p>
+      <p class="sesi-sub">OpenCode rutinitas · notifikasi server down · backup harian</p>
+    </div>
+    <div class="chevron" id="ch11">⌄</div>
+  </div>
+  <div class="detail-box" id="d11">
+    <ul>
+      <li>Setup monitoring: dapat notifikasi WA jika website down, disk penuh, atau CPU panas</li>
+      <li>Backup database otomatis setiap hari ke folder aman di VPS — data tidak pernah hilang</li>
+      <li>Cara update app: ketik ke OpenCode "deploy versi terbaru" → selesai dalam 1 menit</li>
+      <li>Cara debug masalah: paste log error ke Claude → ikuti solusinya → selesai</li>
+      <li>Latihan skenario: simulasi app crash → cara restore dari backup → back online</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-coral">VPS</span>
+      <span class="tool t-purple">OpenCode</span>
+      <span class="tool t-teal">Claude</span>
+      <span class="tool t-green">WA notif</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> VPS berjalan sendiri dengan pengawasan otomatis — tidak perlu cek manual tiap hari</div>
+  </div>
+
+  <div class="sesi" onclick="toggle(12)">
+    <div class="num num-2">12</div>
+    <div class="sesi-body">
+      <p class="sesi-title">Review semua sistem + roadmap GoJek Merchant</p>
+      <p class="sesi-sub">Audit end-to-end · stabilitas · persiapan integrasi GoFood</p>
+    </div>
+    <div class="chevron" id="ch12">⌄</div>
+  </div>
+  <div class="detail-box" id="d12">
+    <ul>
+      <li>Jalankan semua alur dari awal ke akhir: buka website → pesan → bayar → masuk laporan — semua nyambung?</li>
+      <li>Stress test ringan: beberapa pesanan masuk bersamaan — sistem tetap responsif?</li>
+      <li>Pengenalan GoFood for Business API: cara daftarnya, apa yang perlu disiapkan dari sisi teknis</li>
+      <li>Roadmap lanjutan sesi 13–16: integrasi GoJek Merchant, notifikasi WA otomatis ke pelanggan, loyalty program</li>
+      <li>Checklist rutinitas mingguan yang realistis untuk dijalankan sendiri</li>
+    </ul>
+    <div class="tools">
+      <span class="tool t-coral">VPS</span>
+      <span class="tool t-amber">GoFood API</span>
+      <span class="tool t-purple">OpenCode</span>
+      <span class="tool t-teal">Claude</span>
+    </div>
+    <div class="hasil"><strong>Hasil:</strong> Sistem restoran digital lengkap & stabil — siap ekspansi ke integrasi GoJek berikutnya</div>
+  </div>
+
+</div>
+<script>
+function toggle(n) {
+  const d = document.getElementById('d'+n);
+  const ch = document.getElementById('ch'+n);
+  const sesi = d.previousElementSibling;
+  const isOpen = d.classList.contains('open');
+  document.querySelectorAll('.detail-box').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('.chevron').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('.sesi').forEach(el => el.classList.remove('active'));
+  if (!isOpen) {
+    d.classList.add('open');
+    ch.classList.add('open');
+    sesi.classList.add('active');
+  }
+}
+</script>
+</body>
+</html>
